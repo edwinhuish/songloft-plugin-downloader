@@ -1,0 +1,462 @@
+/* 任务队列样式。加载顺序在 modern.css 之后。 */
+
+/* ── 进度条 ───────────────────────────────────────────────────────────── */
+
+.dl-progress-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--md-surface-container-highest);
+  overflow: hidden;
+}
+
+.dl-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--md-primary), var(--md-tertiary, var(--md-primary)));
+  transition: width 320ms ease;
+}
+
+/* ── 抽屉外壳 ─────────────────────────────────────────────────────────── */
+
+/* 抽屉打开时冻结页面与歌曲列表的滚动。 */
+html.dl-drawer-open,
+html.dl-drawer-open body {
+  overflow: hidden;
+}
+
+html.dl-drawer-open .dl-listview {
+  overflow: hidden !important;
+}
+
+.dl-drawer-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 150;
+}
+
+.dl-drawer-backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(12, 18, 28, 0.42);
+  animation: dl-fade-in 160ms ease;
+}
+
+.dl-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--md-surface);
+  box-shadow: var(--md-shadow-3, var(--md-shadow-2));
+  animation: dl-slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dl-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dl-slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.dl-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.dl-drawer-head-main {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-drawer-title-copy {
+  min-width: 0;
+}
+
+.dl-drawer-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--md-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-drawer-head p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-drawer-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.dl-drawer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+
+.dl-drawer-action:hover {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.dl-drawer-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dl-drawer-action .dl-icon {
+  font-size: 18px;
+}
+
+.dl-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 6px 10px;
+}
+
+.dl-drawer-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+}
+
+/* ── 任务卡片 ─────────────────────────────────────────────────────────── */
+
+.dl-task-card {
+  position: relative;
+  margin-bottom: 4px;
+  padding: 4px 5px 4px 9px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  background: var(--md-surface-container-low, var(--md-surface));
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+
+.dl-task-card:hover {
+  border-color: var(--md-primary);
+}
+
+.dl-task-card:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 1px;
+}
+
+.dl-task-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--md-outline-variant);
+}
+
+.dl-task-card .dl-progress-track {
+  height: 3px;
+  margin-top: 4px;
+}
+
+.dl-task-card.is-running::before { background: var(--md-primary); }
+.dl-task-card.is-queued::before { background: var(--md-tertiary, var(--md-primary)); }
+.dl-task-card.is-done::before { background: var(--md-success); }
+.dl-task-card.is-failed::before { background: var(--md-error); }
+.dl-task-card.is-cancelled::before { background: var(--md-on-surface-variant); }
+
+.dl-task-card-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+}
+
+.dl-task-status {
+  flex-shrink: 0;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 9px;
+  line-height: 14px;
+  font-weight: 600;
+  background: var(--md-surface-container-high);
+}
+
+.dl-task-status.is-running,
+.dl-task-status.is-queued { color: var(--md-primary); }
+.dl-task-status.is-done { color: var(--md-success); }
+.dl-task-status.is-failed { color: var(--md-error); }
+
+.dl-task-time,
+.dl-detail-time,
+.dl-result-time {
+  color: var(--md-on-surface-variant);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dl-task-time {
+  flex-shrink: 0;
+}
+
+.dl-task-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-task-meta {
+  flex-shrink: 0;
+  color: var(--md-on-surface-variant);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dl-task-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.dl-task-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+
+.dl-task-icon:hover {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.dl-task-icon.is-danger:hover,
+.dl-task-icon.is-confirm {
+  background: color-mix(in srgb, var(--md-error) 14%, transparent);
+  color: var(--md-error);
+}
+
+.dl-task-icon:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dl-task-icon .dl-icon {
+  font-size: 15px;
+}
+
+/* ── 任务详情 ─────────────────────────────────────────────────────────── */
+
+.dl-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--md-primary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dl-detail-back:hover {
+  background: var(--md-surface-container-high);
+}
+
+.dl-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dl-detail-status {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--md-surface-container-high);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dl-detail-status.is-running,
+.dl-detail-status.is-queued { color: var(--md-primary); }
+.dl-detail-status.is-done { color: var(--md-success); }
+.dl-detail-status.is-failed { color: var(--md-error); }
+
+.dl-detail-stats {
+  display: flex;
+  gap: 10px;
+  margin: 7px 0;
+  font-size: 11px;
+}
+
+.dl-detail-note {
+  margin: 8px 0;
+  color: var(--md-on-surface-variant);
+  font-size: 11px;
+}
+
+.dl-detail-empty {
+  margin-top: 24px;
+  padding: 24px 12px;
+  border: 1px dashed var(--md-outline-variant);
+  border-radius: 14px;
+  color: var(--md-on-surface-variant);
+  font-size: 12px;
+  text-align: center;
+}
+
+.dl-result-list {
+  margin-top: 8px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.dl-result-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.dl-result-icon {
+  flex: 0 0 20px;
+  height: 20px;
+  text-align: center;
+  line-height: 20px;
+}
+
+.dl-result-icon .dl-icon {
+  font-size: 15px;
+}
+
+.dl-result-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-result-title {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-result-path,
+.dl-result-error {
+  margin-top: 1px;
+  font-size: 10px;
+  color: var(--md-on-surface-variant);
+  word-break: break-all;
+}
+
+.dl-result-error {
+  color: var(--md-error);
+}
+
+.dl-result-time {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* ── 空态 ─────────────────────────────────────────────────────────────── */
+
+.dl-drawer-empty {
+  padding: 44px 16px;
+  text-align: center;
+  color: var(--md-on-surface-variant);
+}
+
+.dl-drawer-orb {
+  display: inline-block;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  line-height: 56px;
+}
+
+.dl-drawer-orb .dl-icon {
+  font-size: 28px;
+  color: var(--md-primary);
+}
+
+.dl-drawer-empty p {
+  margin: 12px 0 3px;
+  color: var(--md-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dl-drawer-empty span {
+  font-size: 11px;
+}
+
+@media (max-width: 420px) {
+  .dl-drawer-head { padding: 6px 8px; }
+  .dl-drawer-body { padding: 4px 4px 8px; }
+  .dl-task-time { display: none; }
+}
