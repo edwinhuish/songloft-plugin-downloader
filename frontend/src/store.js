@@ -5,6 +5,21 @@ import * as api from './api.js';
 
 export const DEFAULT_TEMPLATE = 'downloads/{artist}-{album}/{title}';
 
+/** 与后端 DEFAULT_CONVERT_RULES 一致；仅在旧后端没返回该字段时兜底。 */
+export const DEFAULT_CONVERT_RULES = [
+  { sources: ['mov'], target: 'm4a', quality: '' },
+];
+
+// 规则行的稳定 key。拖拽排序靠对象身份不变才能触发 Vue 的 FLIP 位移动画，
+// 用数组下标当 key 只会原地换内容。_uid 仅在内存里用，不进提交体与指纹。
+let uidSeed = 0;
+export function tagRules(rules) {
+  for (const rule of rules) {
+    if (!rule._uid) rule._uid = `rule-${Date.now()}-${++uidSeed}`;
+  }
+  return rules;
+}
+
 export const state = reactive({
   settings: {
     pathTemplate: '',
@@ -13,6 +28,8 @@ export const state = reactive({
     downloadInterval: '0',
     embedMetadata: true,
     autoDownload: false,
+    /** 格式转换规则数组，每项 { sources: string[], target, quality }，顺序即匹配优先级。 */
+    convertRules: [],
   },
   /**
    * 设置是否已从服务端读回。**用途不是显示 loading，而是输入框初值的正确性前提**：
@@ -176,6 +193,12 @@ export async function loadSettings() {
   state.settings.embedMetadata = r.embed_metadata !== false;
   state.settings.downloadInterval = String(r.download_interval ?? 0);
   state.settings.autoDownload = !!r.auto_download;
+  // 旧后端没有该字段时用默认规则兜底；空数组是用户主动清空，必须保留。
+  state.settings.convertRules = tagRules(
+    r.convert_rules === undefined
+      ? DEFAULT_CONVERT_RULES.map((rule) => ({ ...rule, sources: [...rule.sources] }))
+      : api.normalizeConvertRules(r.convert_rules),
+  );
   // 刚从服务端读回来的这份就是「已保存态」，登记上，否则首屏随便一次 blur
   // 就会把原样的值再 POST 回去（见 saveSettings）。
   savedFingerprint = settingsFingerprint();
@@ -194,6 +217,7 @@ function settingsFingerprint() {
     api.normalizeInterval(s.downloadInterval),
     s.embedMetadata,
     s.autoDownload,
+    api.normalizeConvertRules(s.convertRules),
   ]);
 }
 

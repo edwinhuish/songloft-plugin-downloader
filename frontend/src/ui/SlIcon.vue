@@ -14,6 +14,7 @@ const MAP = {
   chevron: 'expand_more',
   back: 'arrow_back',
   error: 'error_outline',
+  drag: 'drag_indicator',
   // 歌曲行封面占位图标（对齐主程序 CoverImage 的 placeholderIcon）。
   cloud: 'cloud',
   music: 'music_note',
