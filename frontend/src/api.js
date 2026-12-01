@@ -43,6 +43,33 @@ export function normalizeInterval(raw) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/** 与后端 normalizeRules 一致的目标格式/码率白名单，同时供设置页下拉使用。 */
+export const TARGET_FORMATS = ['mp3', 'm4a', 'ogg', 'flac', 'wav'];
+export const QUALITIES = ['', '128', '192', '320'];
+
+/**
+ * 规则提交/指纹的规范化收口。与后端 src/main.ts 的 normalizeRules 语义一致：
+ * 源格式小写去前导点，目标格式与码率走白名单，无法匹配的半截规则直接丢弃。
+ */
+export function normalizeConvertRules(rules) {
+  if (!Array.isArray(rules)) return [];
+  const out = [];
+  for (const item of rules) {
+    if (!item || typeof item !== 'object') continue;
+    const source = String(item.source ?? '').trim().toLowerCase().replace(/^\.+/, '');
+    const target = String(item.target ?? '').trim().toLowerCase();
+    const quality = String(item.quality ?? '').trim();
+    if (!source || !TARGET_FORMATS.includes(target)) continue;
+    out.push({
+      source,
+      target,
+      quality: QUALITIES.includes(quality) ? quality : '',
+      enabled: !!item.enabled,
+    });
+  }
+  return out;
+}
+
 export function saveSettings(s) {
   return post(EP.settings, {
     path_template: s.pathTemplate,
@@ -50,6 +77,7 @@ export function saveSettings(s) {
     // 输入框里存的是原始字符串（见 store.js 的说明），提交时才转数字
     download_interval: normalizeInterval(s.downloadInterval),
     auto_download: s.autoDownload,
+    convert_rules: normalizeConvertRules(s.convertRules),
   });
 }
 

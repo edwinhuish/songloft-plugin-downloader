@@ -793,3 +793,81 @@ html[data-theme="dark"] .dl-status-orb {
 html.sl-mode-tab .dl-container {
     padding-top: 0;
 }
+
+/* ── 格式转换规则 ─────────────────────────────────────────────────────── */
+
+.dl-rule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dl-rule-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-radius-sm);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.dl-rule-row:hover {
+    border-color: var(--md-primary);
+    box-shadow: var(--md-shadow-2);
+}
+
+.dl-rule-cell {
+    min-width: 0;
+}
+
+.dl-rule-cell > .dl-label {
+    margin-bottom: 4px;
+}
+
+.dl-rule-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+}
+
+.dl-rule-cell--control .btn {
+    min-width: 0;
+    padding-inline: 8px;
+}
+
+.dl-rule-empty {
+    padding: 16px 12px;
+    border: 1px dashed var(--md-outline-variant);
+    border-radius: var(--md-radius-sm);
+    color: var(--md-on-surface-variant);
+    font-size: 13px;
+    text-align: center;
+}
+
+.dl-rule-actions {
+    margin-top: 16px;
+}
+
+.dl-hint code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--md-surface-container-high);
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    .dl-rule-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .dl-rule-cell--source {
+        grid-column: 1 / -1;
+    }
+
+    .dl-rule-control {
+        justify-content: flex-start;
+    }
+}
