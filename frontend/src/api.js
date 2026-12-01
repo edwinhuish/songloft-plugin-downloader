@@ -43,28 +43,40 @@ export function normalizeInterval(raw) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** 与后端 normalizeRules 一致的目标格式/码率白名单，同时供设置页下拉使用。 */
+/** 与后端 normalizeRules 一致的白名单，同时供设置页选项使用。 */
 export const TARGET_FORMATS = ['mp3', 'm4a', 'ogg', 'flac', 'wav'];
 export const QUALITIES = ['', '128', '192', '320'];
+export const SOURCE_FORMATS = [
+  'mov', 'mp4', 'm4v', 'webm', 'mkv', 'avi',
+  'flac', 'mp3', 'm4a', 'aac', 'ogg', 'wav', 'wma',
+];
 
 /**
  * 规则提交/指纹的规范化收口。与后端 src/main.ts 的 normalizeRules 语义一致：
- * 源格式小写去前导点，目标格式与码率走白名单，无法匹配的半截规则直接丢弃。
+ * 源格式取多选列表（旧结构 source 兼容为单项），目标格式与码率走白名单，
+ * 无法匹配的半截规则直接丢弃；启用开关已移除，读入的规则一律启用。
  */
 export function normalizeConvertRules(rules) {
   if (!Array.isArray(rules)) return [];
   const out = [];
   for (const item of rules) {
     if (!item || typeof item !== 'object') continue;
-    const source = String(item.source ?? '').trim().toLowerCase().replace(/^\.+/, '');
+    const rawSources = item.sources !== undefined ? item.sources : item.source;
+    const sourceList = Array.isArray(rawSources) ? rawSources : [rawSources];
+    const sources = [];
+    for (const raw of sourceList) {
+      if (typeof raw !== 'string') continue;
+      const source = raw.trim().toLowerCase().replace(/^\.+/, '');
+      // `*` 通配已移除，旧规则里的值也一并丢弃，避免 UI 显示选不中的残留项。
+      if (source && source !== '*' && !sources.includes(source)) sources.push(source);
+    }
     const target = String(item.target ?? '').trim().toLowerCase();
     const quality = String(item.quality ?? '').trim();
-    if (!source || !TARGET_FORMATS.includes(target)) continue;
+    if (sources.length === 0 || !TARGET_FORMATS.includes(target)) continue;
     out.push({
-      source,
+      sources,
       target,
       quality: QUALITIES.includes(quality) ? quality : '',
-      enabled: !!item.enabled,
     });
   }
   return out;

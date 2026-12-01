@@ -5,19 +5,22 @@ const router = createRouter();
 const DEFAULT_TEMPLATE = 'downloads/{artist}-{album}/{title}';
 
 type ConvertRule = {
-    source: string;
+    sources: string[];
     target: 'mp3' | 'm4a' | 'ogg' | 'flac' | 'wav';
     quality: '' | '128' | '192' | '320';
-    enabled: boolean;
 };
 
 type ConvertOptions = { format?: string; quality?: string };
 
 const DEFAULT_CONVERT_RULES: ConvertRule[] = [
-    { source: 'mov', target: 'm4a', quality: '', enabled: true },
+    { sources: ['mov'], target: 'm4a', quality: '' },
 ];
 const TARGET_FORMATS = ['mp3', 'm4a', 'ogg', 'flac', 'wav'];
 const QUALITIES = ['', '128', '192', '320'];
+
+function defaultConvertRules(): ConvertRule[] {
+    return DEFAULT_CONVERT_RULES.map(rule => ({ ...rule, sources: [...rule.sources] }));
+}
 
 /** 格式名统一为小写、去前导点；不是字符串时返回空串。 */
 function normalizeFormat(value: unknown): string {
@@ -32,22 +35,36 @@ function extensionOf(value: unknown): string {
     return match ? match[1].toLowerCase() : '';
 }
 
-/** 规则入库/出库的唯一收口：丢弃无法匹配的项，白名单之外的目标格式与码率归零。 */
+/** 源格式列表：新结构取 sources，旧结构 { source } 兼容为单项，去重去空。 */
+function normalizeSources(value: unknown): string[] {
+    const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+    const sources: string[] = [];
+    for (const item of list) {
+        const source = normalizeFormat(item);
+        // `*` 通配已移除，旧规则里的值一并丢弃。
+        if (source && source !== '*' && !sources.includes(source)) sources.push(source);
+    }
+    return sources;
+}
+
+/**
+ * 规则入库/出库的唯一收口：丢弃无法匹配的项，白名单之外的目标格式与码率归零。
+ * 旧规则里的 enabled 开关已移除，读入的规则一律启用。
+ */
 function normalizeRules(input: unknown): ConvertRule[] {
-    if (!Array.isArray(input)) return DEFAULT_CONVERT_RULES.map(rule => ({ ...rule }));
+    if (!Array.isArray(input)) return defaultConvertRules();
     const rules: ConvertRule[] = [];
     for (const item of input) {
         if (!item || typeof item !== 'object') continue;
         const raw = item as Record<string, unknown>;
-        const source = normalizeFormat(raw.source);
+        const sources = normalizeSources(raw.sources !== undefined ? raw.sources : raw.source);
         const target = normalizeFormat(raw.target);
-        if (!source || !TARGET_FORMATS.includes(target)) continue;
+        if (sources.length === 0 || !TARGET_FORMATS.includes(target)) continue;
         const quality = String(raw.quality ?? '').trim();
         rules.push({
-            source,
+            sources,
             target: target as ConvertRule['target'],
             quality: (QUALITIES.includes(quality) ? quality : '') as ConvertRule['quality'],
-            enabled: !!raw.enabled,
         });
     }
     return rules;
@@ -56,13 +73,13 @@ function normalizeRules(input: unknown): ConvertRule[] {
 async function loadConvertRules(): Promise<ConvertRule[]> {
     const stored = await songloft.storage.get('convert_rules');
     if (stored === null || stored === undefined || stored === '') {
-        return DEFAULT_CONVERT_RULES.map(rule => ({ ...rule }));
+        return defaultConvertRules();
     }
     try {
         const parsed = typeof stored === 'string' ? JSON.parse(stored) : stored;
         return normalizeRules(parsed);
     } catch {
-        return DEFAULT_CONVERT_RULES.map(rule => ({ ...rule }));
+        return defaultConvertRules();
     }
 }
 
@@ -88,12 +105,11 @@ function sourceFormatOf(song: any): string {
     return '';
 }
 
-/** 按顺序取第一条命中的启用规则；`*` 匹配任意源格式。 */
+/** 按顺序取第一条命中的规则；规则内任一源格式命中即可。 */
 function matchConvertRule(song: any, rules: ConvertRule[]): ConvertOptions {
     const source = sourceFormatOf(song);
     for (const rule of rules) {
-        if (!rule.enabled) continue;
-        if (rule.source !== '*' && rule.source !== source) continue;
+        if (!rule.sources.includes(source)) continue;
         return rule.quality ? { format: rule.target, quality: rule.quality } : { format: rule.target };
     }
     return {};
