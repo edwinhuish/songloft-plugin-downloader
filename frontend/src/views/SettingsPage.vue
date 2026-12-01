@@ -259,7 +259,7 @@ function rowStyle(index) {
               @update:model-value="onSwitch('autoDownload', $event)"
             />
           </div>
-          <div class="dl-hint">自动下载由宿主直接完成，不应用下方的格式转换规则。</div>
+          <div class="dl-hint">自动下载同样应用下方的格式转换规则；旧版宿主会忽略规则并保留源格式。</div>
         </div>
       </div>
 
