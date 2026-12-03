@@ -13,6 +13,8 @@ import SlButton from '../ui/SlButton.vue';
 
 defineProps({
   title: { type: String, required: true },
+  /** 标题下方的一行轻量说明 */
+  subtitle: { type: String, default: '' },
   /** 是否显示返回箭头（设置页有，主页没有） */
   back: { type: Boolean, default: false },
   backLabel: { type: String, default: '返回' },
@@ -32,7 +34,10 @@ defineEmits(['back']);
       @click="$emit('back')"
     />
     <!-- flex:1 让标题吃掉中间空白，把插槽里的操作按钮顶到右侧。 -->
-    <span class="dl-appbar-title">{{ title }}</span>
+    <div class="dl-appbar-heading">
+      <span class="dl-appbar-title">{{ title }}</span>
+      <span v-if="subtitle" class="dl-appbar-subtitle">{{ subtitle }}</span>
+    </div>
     <slot />
   </div>
 </template>

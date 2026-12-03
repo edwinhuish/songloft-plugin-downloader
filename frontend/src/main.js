@@ -1,6 +1,9 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import './style.css';
+import './modern.css';
+import './tasks.css';
+import './settings.css';
 
 // 宿主注入的 common.js 是 render-blocking 且在 <head>，而本脚本被 builder 挪到
 // </body> 之前，所以到这里 window.SongloftPlugin 一定已存在。仍然做一次断言：

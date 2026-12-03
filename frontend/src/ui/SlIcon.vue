@@ -2,9 +2,7 @@
 import { computed } from 'vue';
 
 // 图标：语义名 → Material Symbols ligature。
-//
-// Material Symbols 字体由宿主提供。尺寸/颜色由 CSS（.dl-icon + 落点的
-// color/font-size）控制。
+// 字体由宿主提供，尺寸/颜色由 CSS 控制。
 const MAP = {
   settings: 'settings',
   refresh: 'refresh',
@@ -15,9 +13,26 @@ const MAP = {
   back: 'arrow_back',
   error: 'error_outline',
   drag: 'drag_indicator',
-  // 歌曲行封面占位图标（对齐主程序 CoverImage 的 placeholderIcon）。
   cloud: 'cloud',
   music: 'music_note',
+  search: 'search',
+  close: 'close',
+  sort: 'swap_vert',
+  tasks: 'pending_actions',
+  playlist: 'queue_music',
+  artist: 'person_outline',
+  album: 'album',
+  cancel: 'cancel',
+  delete: 'delete_outline',
+  clearAll: 'delete_sweep',
+  check: 'check_circle_outline',
+  running: 'refresh',
+  add: 'add',
+  info: 'info',
+  filter: 'filter_list',
+  folder: 'folder_open',
+  clock: 'schedule',
+  chevronRight: 'chevron_right',
 };
 
 const props = defineProps({
