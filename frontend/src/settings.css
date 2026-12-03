@@ -1,0 +1,289 @@
+/* 设置页现代样式：分区卡片、开关行、规则卡与保存反馈。 */
+
+.dl-settings-body {
+  max-width: 880px;
+  padding-top: calc(64px + var(--sl-safe-top, 0px));
+}
+
+.dl-settings-appbar,
+.dl-settings-appbar-inner {
+  height: 48px;
+  max-width: 880px;
+}
+
+.dl-settings-appbar .dl-appbar {
+  height: 48px;
+  margin-bottom: 0;
+}
+
+.dl-settings-appbar .dl-appbar-title {
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.dl-settings-appbar .dl-appbar-subtitle {
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.dl-save-badge {
+  position: fixed;
+  top: calc(56px + var(--sl-safe-top, 0px));
+  right: 24px;
+  z-index: 130;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--md-shadow-2);
+}
+
+.dl-save-enter-active,
+.dl-save-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.dl-save-enter-from,
+.dl-save-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ── 分区标题 ─────────────────────────────────────────────────────────── */
+
+.dl-section-head {
+  gap: 12px;
+  padding: 4px 2px 10px;
+}
+
+.dl-section-icon {
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  text-align: center;
+  line-height: 36px;
+}
+
+.dl-section-icon .dl-icon {
+  font-size: 20px;
+}
+
+.dl-section-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-section-head .section-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--md-on-surface);
+}
+
+.dl-section-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--md-on-surface-variant);
+}
+
+/* ── 卡片 ─────────────────────────────────────────────────────────────── */
+
+.dl-modern-card {
+  margin-bottom: 20px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  background: linear-gradient(150deg, var(--md-surface), var(--md-surface-container-low, var(--md-surface)));
+  overflow: hidden;
+}
+
+.dl-modern-card .dl-card-body {
+  padding: 20px 22px 4px;
+}
+
+.dl-modern-card .dl-field {
+  margin-bottom: 18px;
+}
+
+.dl-modern-card .dl-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.dl-modern-card .dl-input,
+.dl-modern-card .dl-select {
+  border-radius: 12px;
+  background: var(--md-surface-container-high);
+}
+
+.dl-modern-card .dl-select-trigger {
+  height: 40px;
+  border-radius: 8px;
+  background: var(--md-surface-container-high);
+  font-size: 14px;
+}
+
+.dl-modern-card .dl-input:focus,
+.dl-modern-card .dl-select:focus,
+.dl-modern-card .dl-select-trigger.is-open {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 12%, transparent);
+}
+
+.dl-hint-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--md-surface-container-high);
+}
+
+.dl-field-inline {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.dl-field-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-field-copy .dl-label {
+  margin-bottom: 4px;
+}
+
+.dl-field-copy .dl-hint {
+  margin-top: 0;
+}
+
+.dl-input-unit {
+  position: relative;
+  flex: 0 0 120px;
+}
+
+.dl-input-unit .dl-input {
+  padding-right: 36px;
+}
+
+.dl-input-unit span {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  height: 40px;
+  line-height: 40px;
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+}
+
+/* ── 开关行 ───────────────────────────────────────────────────────────── */
+
+.dl-modern-switch {
+  padding: 12px 68px 12px 48px;
+  margin-bottom: 4px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.dl-switch-icon {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 12px;
+  background: var(--md-surface-container-high);
+  color: var(--md-primary);
+  text-align: center;
+  line-height: 36px;
+}
+
+.dl-switch-icon .dl-icon {
+  font-size: 20px;
+}
+
+.dl-modern-switch .dl-switch-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.dl-modern-switch .dl-switch-sub {
+  font-size: 12px;
+}
+
+/* ── 转换规则 ─────────────────────────────────────────────────────────── */
+
+.dl-modern-card .dl-rule-list {
+  gap: 10px;
+}
+
+.dl-modern-card .dl-rule-row {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--md-surface-container-low, var(--md-surface));
+}
+
+.dl-modern-card .dl-rule-row:hover {
+  box-shadow: var(--md-shadow-1, none);
+}
+
+.dl-modern-card .dl-rule-cell--drag {
+  width: 32px;
+}
+
+.dl-drag-handle {
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--md-surface-container-high);
+}
+
+.dl-rule-actions {
+  margin: 16px 0 12px;
+}
+
+.dl-rule-actions .btn {
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .dl-save-badge {
+    right: 12px;
+  }
+
+  .dl-modern-card .dl-card-body {
+    padding: 16px 14px 4px;
+  }
+
+  .dl-field-inline {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dl-input-unit {
+    flex-basis: 88px;
+  }
+
+  .dl-modern-switch {
+    padding-left: 44px;
+    padding-right: 60px;
+  }
+
+  .dl-switch-icon {
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    line-height: 32px;
+  }
+}

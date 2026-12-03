@@ -77,16 +77,42 @@ pnpm run build
 
 ## 使用说明
 
-1. 打开插件页面，页面会列出数据库中所有 `remote` 类型的歌曲
-2. **设置**（页面顶部）：
+1. 打开插件页面，默认按**加入时间倒序**加载首批 **200 首** `remote` 歌曲；滚动到列表底部会自动加载下一页，页脚显示「已加载全部 N 首」。
+2. **搜索 / 筛选 / 排序**（列表上方命令栏）：
+   - 搜索框防抖 300ms，可同时搜索歌名、歌手、专辑和**歌单名**；命中的歌单成员会并入搜索结果。输入时还会给出歌单/歌手/专辑建议，点击建议即可一键设为筛选条件。
+   - 歌单、歌手、专辑三个筛选维度可叠加；筛选与排序都在服务端生效，翻页不影响结果顺序。
+   - 排序支持：最新加入（默认）、最早加入、歌名 A–Z、歌手 A–Z、专辑 A–Z。
+3. 勾选歌曲后点击「下载」，任务会进入**异步任务队列**；可同时提交多个任务，队列串行执行。
+4. 顶栏的任务按钮（有进行中任务时显示角标）打开任务抽屉，可查看任务列表、取消/删除任务、清空已完成任务，并查看逐首结果（目标路径或失败原因、完成时间）。
+5. **设置**（右上角齿轮）：改完即存，无需保存按钮。
    - **路径模板**：控制下载后的目录结构，默认 `{artist}-{album}/{title}`
      - 支持占位符：`{title}`（必填）、`{artist}`、`{album}`、`{year}`、`{genre}`
      - 示例：`{artist}/{album}/{title}` → `My Band/Demo Album/Terra Strada.flac`
    - **嵌入元数据**：是否将标题、艺术家、专辑、封面等写入音频文件标签（MP3/FLAC）
+   - **播放时自动下载**：由宿主直接完成，不应用格式转换规则
    - **格式转换**：配置下载时的转码规则（见下节），默认预置 `mov → m4a`
-3. **筛选**（列表上方）：可按**歌单**（切换后从服务端拉取该歌单内的 remote 歌曲）、**艺术家**、**专辑**下拉或**关键字**搜索快速缩小范围，「全选/下载选中」仅作用于当前筛选结果
-4. 勾选要下载的歌曲，点击「下载选中」
-5. 批量下载时页面显示进度条和成功/失败计数
+
+### 任务队列
+
+- 任务状态：`queued`（排队）、`running`（下载中）、`done`（完成）、`failed`（有失败）、`cancelled`（已取消）、`interrupted`（插件重启后中断）。
+- 取消在两首歌之间生效；下载间隔等待期间也会检查取消请求。
+- 任务历史（含逐首结果，最多 200 条）写入插件存储，重启后保留最近 50 个任务；运行中的任务重启后标记为 `interrupted`。
+- 旧端点 `/api/download-batch*` 保留为兼容别名，内部转发到新任务队列。
+
+### 前端插件 API
+
+| 端点 | 用途 |
+|------|------|
+| `GET /api/songs?limit=200&offset=0&sort=added_at&order=desc&playlist_id=&q=&artist=&album=` | 分页歌曲；返回 `{ songs, hasMore, nextOffset, count, scope, sort, order }` |
+| `GET /api/song-ids?playlist_id=&q=&artist=&album=` | 当前筛选条件下的全部歌曲 ID（「全选全部」用），返回 `{ song_ids, total, capped }` |
+| `GET /api/facets` | 歌手/专辑/歌单候选，供筛选与搜索建议使用；`?refresh=1` 强制重扫 |
+| `GET /api/playlists` | 歌单列表 |
+| `POST /api/tasks` | 创建下载任务，请求 `{ song_ids }`，返回 `{ task_id, total }` |
+| `GET /api/tasks` | 任务摘要与活动任务详情 |
+| `GET /api/tasks/:id` | 单个任务详情（逐首结果） |
+| `POST /api/tasks/:id/cancel` | 请求取消任务 |
+| `DELETE /api/tasks/:id` 或 `POST /api/tasks/:id/delete` | 删除任务（运行中则先取消） |
+| `POST /api/tasks/clear-finished` | 清空已结束任务 |
 
 ### 格式转换规则
 
@@ -144,13 +170,17 @@ npm run build  # 构建生产版本 → dist/downloader.jsplugin.zip
 ### 目录结构
 
 ```
-src/main.ts          后端插件逻辑（QuickJS 沙盒内运行，注册 /api/* 路由）
+src/main.ts          后端插件逻辑（QuickJS 沙盒内运行，分页/搜索/任务队列与 /api/* 路由）
 frontend/            前端源码（Vue 3 + Vite）
-  src/api.js         调用后端 /api/* 的薄封装
-  src/store.js       全局状态与 actions
+  src/api.js         调用后端 /api/* 的薄封装（分页、facets、任务 CRUD）
+  src/store.js       全局状态与 actions（分页加载器、竞态序号、任务轮询）
   src/layout.js      打开方式判定（tab/fullscreen/browser）与 resize 钩子
+  src/style.css      基础布局与宿主组件对齐
+  src/modern.css     主页命令栏/列表现代样式
+  src/tasks.css      任务队列与任务抽屉样式
+  src/settings.css   设置页现代样式
   src/ui/            表单控件薄包装（统一走宿主 components.css 组件类）
-  src/views/         业务区块
+  src/views/         业务区块（SearchBox/SortMenu/TasksDrawer/TaskDetail 等）
   public/icon.svg    插件图标（Vite 原样拷到产物根）
 static/              ⚠️ Vite 产物（build.outDir），**已 gitignore，不要手改**
 ```

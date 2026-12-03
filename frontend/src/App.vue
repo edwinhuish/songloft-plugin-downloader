@@ -2,6 +2,8 @@
 import { onMounted, onUnmounted } from 'vue';
 import MainPage from './views/MainPage.vue';
 import SettingsPage from './views/SettingsPage.vue';
+import TasksDrawer from './views/TasksDrawer.vue';
+import SelectionBar from './views/SelectionBar.vue';
 import Snackbar from './views/Snackbar.vue';
 import {
   state,
@@ -42,5 +44,7 @@ onUnmounted(stopPolling);
     <MainPage />
   </div>
   <SettingsPage v-if="state.page === 'settings'" />
+  <SelectionBar v-if="state.page === 'main'" />
+  <TasksDrawer v-if="state.tasksOpen" />
   <Snackbar />
 </template>

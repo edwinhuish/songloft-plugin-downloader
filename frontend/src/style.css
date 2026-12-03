@@ -13,7 +13,7 @@
  *   .section-title     卡外分组标题（labelSmall 大写），在 .dl-section-head 内用
  *   .btn/.btn-filled/.btn-outlined/.btn-text   按钮（SlButton 单一 HTML 实现）
  *   .switch/.switch-track/.switch-thumb         开关（SlSwitch 单一 HTML 实现）
- *   .progress-linear/.progress-linear-bar       进度条（ProgressCard）
+ *   .progress-linear/.progress-linear-bar       进度条
  *   .material-symbols-outlined                  图标字体（SlIcon）
  *
  * **仍自定义**的只剩「宿主没有对应组件」一类（歌曲行、页头、设置覆盖层、筛选/
@@ -114,7 +114,7 @@ html.sl-mode-fullscreen {
 /*
  * 卡片：直接用宿主 `.card`（SectionCard 形制：surface-container 底 + 1px
  * outline-variant + 16 圆角 + 无阴影）。主页主体已改**平铺**（.dl-body，无卡片），
- * 现在 `.dl-card` 只剩两处用：进度卡（ProgressCard）与设置页的分组卡（SettingsPage）。
+ * 现在 `.dl-card` 只剩一处用：设置页的分组卡（SettingsPage）。
  * 只覆盖两处差异：
  *   · padding:0 —— 卡内子节点（.dl-card-body）自管内边距，不要宿主 .card 的 20；
  *   · margin-bottom:24 —— 对齐 AppSpacing.lg（宿主 .card 是 16）。
@@ -651,7 +651,7 @@ html[data-theme="dark"] .dl-status-orb {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(24px + var(--sl-safe-bottom, 0px));
+    top: calc(24px + var(--sl-safe-top, 0px));
     display: flex;
     justify-content: center;
     pointer-events: none;

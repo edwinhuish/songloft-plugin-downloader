@@ -3,8 +3,6 @@
 // 走宿主注入的 window.SongloftPlugin.apiGet / apiPost —— 它们负责补 baseURL、
 // 带上 access_token、以及在 WebView / iframe 两条路径上统一行为。
 // 刻意不用裸 fetch：鉴权与 base path 的处理都在宿主那一层。
-//
-// 端点与字段名与 src/main.ts **一一对应**，本次重写没有改动任何后端契约。
 
 const P = () => window.SongloftPlugin;
 
@@ -12,6 +10,9 @@ export const EP = {
   settings: '/api/settings',
   playlists: '/api/playlists',
   songs: '/api/songs',
+  songIds: '/api/song-ids',
+  facets: '/api/facets',
+  tasks: '/api/tasks',
   batch: '/api/download-batch',
   batchProgress: '/api/download-batch/progress',
   batchClear: '/api/download-batch/clear',
@@ -26,17 +27,22 @@ export function post(path, body) {
   return P().apiPost(path, body);
 }
 
+function queryString(params) {
+  const parts = [];
+  for (const key of Object.keys(params)) {
+    const value = params[key];
+    if (value === '' || value === null || value === undefined) continue;
+    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  }
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
 export function fetchSettings() {
   return get(EP.settings);
 }
 
 /**
  * 把间隔输入框里的原始字符串收敛成合法秒数（为什么存字符串见 store.js）。
- *
- * 负数与非数字一律归 0。后端对 `download_interval` 不做范围校验，负值会被原样
- * 存下来（实测截图里出现过 `-4`），而它最终进的是批量下载的 sleep 参数。
- * 这里是唯一收口点：`store.js` 算指纹和本文件拼提交体都用它，所以不会出现
- * 「指纹按 -4 算、提交的是 0」这种永远判定为「有改动」的死循环。
  */
 export function normalizeInterval(raw) {
   const n = parseInt(raw, 10);
@@ -51,11 +57,7 @@ export const SOURCE_FORMATS = [
   'flac', 'mp3', 'm4a', 'aac', 'ogg', 'wav', 'wma',
 ];
 
-/**
- * 规则提交/指纹的规范化收口。与后端 src/main.ts 的 normalizeRules 语义一致：
- * 源格式取多选列表（旧结构 source 兼容为单项），目标格式与码率走白名单，
- * 无法匹配的半截规则直接丢弃；启用开关已移除，读入的规则一律启用。
- */
+/** 规则提交/指纹的规范化收口。与后端 src/main.ts 的 normalizeRules 语义一致。 */
 export function normalizeConvertRules(rules) {
   if (!Array.isArray(rules)) return [];
   const out = [];
@@ -67,7 +69,6 @@ export function normalizeConvertRules(rules) {
     for (const raw of sourceList) {
       if (typeof raw !== 'string') continue;
       const source = raw.trim().toLowerCase().replace(/^\.+/, '');
-      // `*` 通配已移除，旧规则里的值也一并丢弃，避免 UI 显示选不中的残留项。
       if (source && source !== '*' && !sources.includes(source)) sources.push(source);
     }
     const target = String(item.target ?? '').trim().toLowerCase();
@@ -86,7 +87,6 @@ export function saveSettings(s) {
   return post(EP.settings, {
     path_template: s.pathTemplate,
     embed_metadata: s.embedMetadata,
-    // 输入框里存的是原始字符串（见 store.js 的说明），提交时才转数字
     download_interval: normalizeInterval(s.downloadInterval),
     auto_download: s.autoDownload,
     convert_rules: normalizeConvertRules(s.convertRules),
@@ -97,20 +97,67 @@ export function fetchPlaylists() {
   return get(EP.playlists);
 }
 
-/** playlistId 为空串表示「全部歌曲」，此时按 limit=500 拉一页。 */
-export function fetchSongs(playlistId) {
-  const path = playlistId
-    ? `${EP.songs}?playlist_id=${encodeURIComponent(playlistId)}`
-    : `${EP.songs}?limit=500&offset=0`;
-  return get(path);
+export function fetchFacets(refresh = false) {
+  return get(EP.facets + queryString({ refresh: refresh ? '1' : '' }));
 }
 
-export function clearBatch() {
-  return post(EP.batchClear);
+/**
+ * 分页歌曲查询。排序/筛选/搜索全部由后端完成，前端只拼参数。
+ */
+export function fetchSongs({
+  limit = 200,
+  offset = 0,
+  sort = 'added_at',
+  order = 'desc',
+  playlistId = '',
+  q = '',
+  artist = '',
+  album = '',
+} = {}) {
+  return get(EP.songs + queryString({
+    limit,
+    offset,
+    sort,
+    order,
+    playlist_id: playlistId,
+    q,
+    artist,
+    album,
+  }));
+}
+
+/** 当前筛选条件下的全部歌曲 ID（「全选全部」用）。 */
+export function fetchSongIds({ playlistId = '', q = '', artist = '', album = '' } = {}) {
+  return get(EP.songIds + queryString({ playlist_id: playlistId, q, artist, album }));
+}
+
+export function fetchTasks() {
+  return get(EP.tasks);
+}
+
+export function fetchTask(id) {
+  return get(`${EP.tasks}/${encodeURIComponent(id)}`);
 }
 
 export function startBatch(songIds) {
-  return post(EP.batch, { song_ids: songIds });
+  return post(EP.tasks, { song_ids: songIds });
+}
+
+export function cancelTask(id) {
+  return post(`${EP.tasks}/${encodeURIComponent(id)}/cancel`);
+}
+
+export function deleteTask(id) {
+  return post(`${EP.tasks}/${encodeURIComponent(id)}/delete`);
+}
+
+export function clearFinishedTasks() {
+  return post(`${EP.tasks}/clear-finished`);
+}
+
+// 兼容旧调用方：旧端点的语义现在落到任务队列上。
+export function clearBatch() {
+  return post(EP.batchClear);
 }
 
 export function fetchProgress() {
