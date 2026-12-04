@@ -7,3 +7,6 @@ dist/
 
 # static/ 现在是 frontend/ 的 Vite 产物（build.outDir），不再手写、不入库。
 static/
+
+# AI
+/.codebuddy/

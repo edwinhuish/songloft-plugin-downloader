@@ -1,0 +1,1010 @@
+/* 现代化命令台样式：在宿主 Material You 令牌之上叠一层更精致的交互层。
+   本文件在 style.css 之后加载，只覆盖必要的形制，不重新定义色板。 */
+
+/* ── 页面骨架 ─────────────────────────────────────────────────────────── */
+
+.dl-container {
+  position: relative;
+  padding-top: 12px;
+}
+
+.dl-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: linear-gradient(180deg, var(--md-primary-container, var(--md-surface-container)), transparent);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.dl-container > * {
+  position: relative;
+}
+
+html.sl-mode-tab .dl-container {
+  padding-top: 8px;
+}
+
+:root,
+html.sl-mode-fullscreen {
+  --dl-list-h: clamp(220px, calc(100vh - 196px), 900px);
+}
+
+/* ── 页头与动作区 ─────────────────────────────────────────────────────── */
+
+.dl-appbar {
+  height: 48px;
+  margin-bottom: 4px;
+}
+
+.dl-action-row {
+  height: 48px;
+  margin-bottom: 4px;
+}
+
+/* 下载按钮与筛选下拉保持同一高度、同一圆角矩形形制。 */
+.dl-appbar .btn-filled,
+.dl-action-row .btn-filled {
+  box-sizing: border-box;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 30px;
+  box-shadow: none;
+}
+
+.dl-appbar .btn-filled .dl-btn-inner,
+.dl-action-row .btn-filled .dl-btn-inner {
+  height: 30px;
+  gap: 4px;
+}
+
+.dl-appbar .btn-filled .dl-btn-label,
+.dl-action-row .btn-filled .dl-btn-label {
+  font-size: 13px;
+}
+
+.dl-appbar .btn-filled .dl-icon,
+.dl-action-row .btn-filled .dl-icon {
+  font-size: 16px;
+}
+
+/* ── 多选底部悬浮栏 ───────────────────────────────────────────────────── */
+
+.dl-selection-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + var(--sl-safe-bottom, 0px));
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(680px, calc(100vw - 24px));
+  padding: 8px 10px 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(20, 24, 32, 0.8);
+  background: color-mix(in srgb, var(--md-inverse-surface) 80%, transparent);
+  color: var(--md-on-inverse-surface);
+  box-shadow: var(--md-shadow-3, var(--md-shadow-2));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translateX(-50%);
+  animation: dl-selection-up 180ms ease-out;
+}
+
+@keyframes dl-selection-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.dl-selection-summary {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dl-selection-total {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.dl-selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dl-selection-all {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dl-selection-all:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dl-selection-all:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.dl-selection-bar .btn-filled {
+  box-sizing: border-box;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 30px;
+  box-shadow: none;
+}
+
+.dl-selection-bar .btn-filled .dl-btn-inner {
+  height: 30px;
+  gap: 4px;
+}
+
+.dl-selection-bar .btn-filled .dl-btn-label {
+  font-size: 13px;
+}
+
+.dl-selection-bar .btn-filled .dl-icon {
+  font-size: 16px;
+}
+
+@media (max-width: 420px) {
+  .dl-selection-bar {
+    width: calc(100vw - 16px);
+    padding-left: 12px;
+  }
+
+  .dl-selection-total {
+    display: none;
+  }
+}
+
+.dl-appbar-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-appbar-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.2px;
+}
+
+.dl-appbar-subtitle {
+  display: block;
+  margin-top: 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-action-with-badge {
+  position: relative;
+  display: inline-block;
+}
+
+.dl-action-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ── 命令栏：搜索 / 筛选 / 排序 ───────────────────────────────────────── */
+
+.dl-filter-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.dl-filter-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+  z-index: 5;
+}
+
+.dl-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  background: var(--md-surface-container-high);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.dl-search:focus-within {
+  border-color: var(--md-primary);
+  background: var(--md-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 14%, transparent);
+}
+
+.dl-search-icon {
+  flex: 0 0 30px;
+  text-align: center;
+  color: var(--md-primary);
+}
+
+.dl-search-icon .dl-icon {
+  font-size: 18px;
+}
+
+.dl-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 13px;
+}
+
+.dl-search-input::placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.85;
+}
+
+.dl-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.dl-search-clear {
+  flex: 0 0 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+
+.dl-search-clear:hover {
+  background: var(--md-surface-container-highest);
+}
+
+.dl-suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 6px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 14px;
+  background: var(--md-surface);
+  box-shadow: var(--md-shadow-3, var(--md-shadow-2));
+}
+
+.dl-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dl-suggest-item:hover {
+  background: var(--md-surface-container-high);
+}
+
+.dl-suggest-kind {
+  color: var(--md-primary);
+}
+
+.dl-suggest-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-suggest-meta {
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+}
+
+.dl-filter-command-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.dl-filter-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dl-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 4px 0 7px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  background: var(--md-surface-container-low, var(--md-surface));
+  color: var(--md-on-surface-variant);
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.dl-filter-chip:hover {
+  border-color: var(--md-primary);
+}
+
+.dl-filter-chip.is-active {
+  border-color: var(--md-primary);
+  background: var(--md-secondary-container, var(--md-surface-container-high));
+  color: var(--md-on-secondary-container, var(--md-on-surface));
+}
+
+.dl-filter-chip .dl-icon {
+  font-size: 18px;
+}
+
+/* ── 自定义下拉 ───────────────────────────────────────────────────────── */
+
+.dl-selectbox {
+  position: relative;
+  min-width: 0;
+}
+
+.dl-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.dl-select-trigger:hover {
+  border-color: var(--md-primary);
+}
+
+.dl-select-trigger.is-open {
+  border-color: var(--md-primary);
+}
+
+.dl-select-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dl-select-trigger.is-placeholder .dl-select-value {
+  color: var(--md-on-surface-variant);
+}
+
+.dl-select-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-select-chevron {
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--md-on-surface-variant);
+  transition: transform 160ms ease;
+}
+
+.dl-select-trigger.is-open .dl-select-chevron {
+  transform: rotate(180deg);
+}
+
+.dl-select-menu {
+  position: fixed;
+  z-index: 350;
+  padding: 6px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 12px;
+  background: var(--md-surface);
+  box-shadow: var(--md-shadow-3, var(--md-shadow-2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dl-select-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 6px;
+  background: var(--md-surface);
+}
+
+.dl-select-search .dl-icon {
+  font-size: 16px;
+  color: var(--md-on-surface-variant);
+}
+
+.dl-select-search input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 12px;
+}
+
+.dl-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dl-select-option.is-active {
+  background: var(--md-surface-container-high);
+}
+
+.dl-select-option.is-selected {
+  color: var(--md-primary);
+  font-weight: 600;
+}
+
+.dl-select-option .dl-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.dl-select-option-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-select-empty {
+  padding: 12px 8px;
+  color: var(--md-on-surface-variant);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 筛选 chip 内的下拉：去边框，跟 chip 融为一体 */
+.dl-filter-chip .dl-selectbox {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 108px;
+}
+
+.dl-filter-chip .dl-select-trigger {
+  gap: 2px;
+  width: auto;
+  min-width: 52px;
+  height: 28px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dl-filter-chip .dl-select-chevron {
+  font-size: 16px;
+  color: inherit;
+}
+
+.dl-filter-z4 { z-index: 4; }
+.dl-filter-z5 { z-index: 5; }
+.dl-filter-z6 { z-index: 6; }
+
+/* 排序 */
+.dl-sort {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.dl-sort-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 15px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.dl-sort-trigger:hover {
+  border-color: var(--md-primary);
+  background: var(--md-surface-container-high);
+}
+
+.dl-sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: 168px;
+  padding: 6px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 14px;
+  background: var(--md-surface);
+  box-shadow: var(--md-shadow-3, var(--md-shadow-2));
+}
+
+.dl-sort-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dl-sort-option:hover {
+  background: var(--md-surface-container-high);
+}
+
+.dl-sort-option.is-active {
+  color: var(--md-primary);
+  font-weight: 600;
+}
+
+/* ── 歌曲列表 ─────────────────────────────────────────────────────────── */
+
+.dl-song-area {
+  padding-top: 4px;
+}
+
+.dl-listview {
+  padding: 0;
+  scrollbar-width: thin;
+}
+
+/* 列表表头：跟随滚动吸顶，复选框是全选入口。 */
+.dl-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: var(--md-surface);
+  color: var(--md-on-surface-variant);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.dl-list-head-check {
+  display: flex;
+  align-items: center;
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.dl-list-head .dl-cb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--md-primary);
+}
+
+.dl-list-head-title {
+  flex: 1;
+  min-width: 0;
+  margin-left: 40px;
+}
+
+.dl-list-head-source,
+.dl-list-head-added,
+.dl-list-head-status {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.dl-list-head-source {
+  width: 64px;
+}
+
+.dl-list-head-added {
+  width: 60px;
+}
+
+.dl-list-head-status {
+  width: 34px;
+}
+
+.dl-row {
+  min-height: 36px;
+  margin: 0 0 1px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.dl-row:hover {
+  border-color: var(--md-outline-variant);
+  background: var(--md-surface-container-high);
+}
+
+.dl-row-checkbox {
+  width: 20px;
+  height: 32px;
+  line-height: 32px;
+}
+
+.dl-row-checkbox .dl-cb {
+  width: 16px;
+  height: 16px;
+  margin: 8px 0;
+}
+
+.dl-cover,
+.dl-cover-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.dl-cover {
+  margin: 0 6px;
+  line-height: 28px;
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+}
+
+.dl-cover .dl-icon {
+  font-size: 16px;
+}
+
+.dl-title {
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+}
+
+.dl-sub {
+  margin-top: 0;
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.dl-source,
+.dl-added {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-source {
+  width: 64px;
+  text-align: right;
+  color: var(--md-on-surface-variant);
+  font-size: 10px;
+}
+
+.dl-added {
+  width: 60px;
+  text-align: right;
+  color: var(--md-on-surface-variant);
+  font-size: 9px;
+}
+
+.dl-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 34px;
+  width: 34px;
+}
+
+.dl-status-icon .dl-icon {
+  font-size: 16px;
+}
+
+.dl-status-icon.is-ok {
+  color: var(--md-success);
+}
+
+.dl-status-icon.is-fail {
+  color: var(--md-error);
+}
+
+.dl-status-icon.is-running {
+  color: var(--md-primary);
+}
+
+.dl-status-icon.is-running .dl-icon {
+  animation: dl-spin 0.9s linear infinite;
+}
+
+html.sl-mode-tab .dl-cover,
+html.sl-mode-tab .dl-cover-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+html.sl-mode-tab .dl-cover {
+  line-height: 28px;
+}
+
+html.sl-mode-tab .dl-row-checkbox {
+  height: 32px;
+  line-height: 32px;
+}
+
+html.sl-mode-tab .dl-row-checkbox .dl-cb {
+  margin: 8px 0;
+}
+
+/* ── 骨架与加载更多 ───────────────────────────────────────────────────── */
+
+.dl-skeleton {
+  padding: 2px 4px;
+}
+
+.dl-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 1px 6px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.dl-skeleton-cover,
+.dl-skeleton-text i {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--md-surface-container) 25%,
+    var(--md-surface-container-high) 50%,
+    var(--md-surface-container) 75%
+  );
+  background-size: 200% 100%;
+  animation: dl-shimmer 1.4s ease-in-out infinite;
+}
+
+.dl-skeleton-cover {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.dl-skeleton-text {
+  flex: 1;
+}
+
+.dl-skeleton-text i {
+  height: 10px;
+  border-radius: 5px;
+}
+
+.dl-skeleton-text i:first-child {
+  width: 42%;
+  margin-bottom: 8px;
+}
+
+.dl-skeleton-text i:last-child {
+  width: 68%;
+  opacity: 0.7;
+}
+
+@keyframes dl-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.dl-list-footer {
+  padding: 6px 12px 10px;
+}
+
+.dl-list-sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--md-on-surface-variant);
+  font-size: 11px;
+}
+
+.dl-mini-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--md-outline-variant);
+  border-top-color: var(--md-primary);
+  border-radius: 50%;
+  animation: dl-spin 0.8s linear infinite;
+}
+
+/* ── 响应式 ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  :root,
+  html.sl-mode-fullscreen {
+    --dl-list-h: clamp(200px, calc(100vh - 214px), 720px);
+  }
+
+  .dl-appbar,
+  .dl-action-row {
+    height: 44px;
+  }
+
+  .dl-appbar-title {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .dl-filter-command-row {
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dl-filter-chips {
+    gap: 6px;
+  }
+
+  .dl-filter-chip {
+    height: 28px;
+    padding-left: 7px;
+  }
+
+  .dl-filter-chip .dl-select-trigger {
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .dl-filter-chip .dl-select {
+    width: 76px;
+    max-width: 20vw;
+    font-size: 11px;
+  }
+
+  .dl-sort-trigger {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .dl-added,
+  .dl-list-head-added {
+    display: none;
+  }
+
+  .dl-source,
+  .dl-list-head-source {
+    width: 56px;
+  }
+
+  .dl-list-head {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .dl-row {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .dl-source,
+  .dl-list-head-source {
+    display: none;
+  }
+}

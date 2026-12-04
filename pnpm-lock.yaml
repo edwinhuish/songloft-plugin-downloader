@@ -12,8 +12,8 @@ importers:
         specifier: ^2.13.3
         version: 2.13.3
       '@songloft/plugin-sdk':
-        specifier: ^2.13.3
-        version: 2.13.3
+        specifier: ^2.27.0
+        version: 2.27.0
       typescript:
         specifier: ^5.0.0
         version: 5.9.3
@@ -205,8 +205,8 @@ packages:
     resolution: {integrity: sha512-gop+zUNfbsFKRba69mSitYrWmHSAVtXnhVSMIDPnuMLqn90ixCMoo2pnX9/Y7pJ0RVGJOEX9Nb3hsxkmplxL0A==}
     hasBin: true
 
-  '@songloft/plugin-sdk@2.13.3':
-    resolution: {integrity: sha512-6sJs1drQGsuSZgDiPR8UY1YIi80SJm2Kvo7bw2F/fC0IgYwRZG2gAcQQeu2P3XWyKxoaQFFCaqGz9Y7n4s4nNw==}
+  '@songloft/plugin-sdk@2.27.0':
+    resolution: {integrity: sha512-+nig5PlEjU2KXPSazcCoE/0Q23iOL5DrFZBlssJfIbztaEYTmSza20nGSr9lirl3ITjCk1TABcl9Z2XuFhDv3w==}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -442,7 +442,7 @@ snapshots:
       glob: 11.1.0
       jszip: 3.10.1
 
-  '@songloft/plugin-sdk@2.13.3': {}
+  '@songloft/plugin-sdk@2.27.0': {}
 
   balanced-match@4.0.4: {}
 

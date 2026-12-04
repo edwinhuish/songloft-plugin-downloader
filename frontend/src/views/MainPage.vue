@@ -1,6 +1,5 @@
 <script setup>
 import AppBar from './AppBar.vue';
-import ProgressCard from './ProgressCard.vue';
 import FilterBar from './FilterBar.vue';
 import SongList from './SongList.vue';
 import Actions from './Actions.vue';
@@ -24,8 +23,6 @@ import { mode } from '../layout.js';
     <div v-else class="dl-action-row">
       <Actions />
     </div>
-
-    <ProgressCard />
 
     <!--
       主体**平铺、不套卡片**（对齐客户端：筛选栏 + 分隔线 + 列表直接铺在页面 surface

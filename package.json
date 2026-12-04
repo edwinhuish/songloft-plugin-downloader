@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@songloft/plugin-builder": "^2.13.3",
-    "@songloft/plugin-sdk": "^2.13.3",
+    "@songloft/plugin-sdk": "^2.27.0",
     "typescript": "^5.0.0"
   }
 }
