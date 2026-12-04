@@ -487,6 +487,7 @@ router.post('/api/settings', async (req) => {
     }
     if (body.convert_rules !== undefined) {
         await songloft.storage.set('convert_rules', JSON.stringify(normalizeRules(body.convert_rules)));
+        await syncAutoDownloadConfig();
     }
     return jsonResponse({ ok: true });
 });
@@ -1007,10 +1008,12 @@ async function syncAutoDownloadConfig() {
     const template = (await songloft.storage.get('path_template') as string) || DEFAULT_TEMPLATE;
     const embedMetadata = (await songloft.storage.get('embed_metadata')) ?? true;
     const autoDownload = (await songloft.storage.get('auto_download')) ?? false;
+    const convertRules = await loadConvertRules();
     await (songloft.songs as any).setAutoDownload({
         enabled: !!autoDownload,
         path_template: template,
         embed_metadata: !!embedMetadata,
+        convert_rules: convertRules,
     });
 }
 
